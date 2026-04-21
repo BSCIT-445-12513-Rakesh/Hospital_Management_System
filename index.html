@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/login.css?v=10">
+<link rel="stylesheet" href="css/dashboard.css?v=10">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+.pay-method {
+  flex:1; min-width:80px; padding:12px 8px;
+  border:2px solid var(--border); border-radius:var(--radius);
+  text-align:center; cursor:pointer; transition:all 0.15s;
+  background:var(--surface);
+}
+.pay-method:hover { border-color:var(--blue); background:var(--blue-lt); }
+.pay-method.active { border-color:var(--blue); background:var(--blue-lt); color:var(--blue); }
+
+
+</style>
+
+</head>
+<body>
+<div id="login-page">
+  <div class="login-left">
+    <div class="logo-mark"><div class="logo-icon">🏥</div><div class="logo-text">MediCare HMS</div></div>
+    <p class="tagline">Integrated Hospital Management System for modern healthcare.</p>
+
+    <div class="stats-row">
+      <div><div class="stat-num" id="stat-patients">1,284</div><div class="stat-lbl">Patients</div></div>
+      <div><div class="stat-num" id="stat-appointments">48</div><div class="stat-lbl">Appointments</div></div>
+      <div><div class="stat-num" id="stat-doctors">22</div><div class="stat-lbl">Doctors</div></div>
+    </div>
+
+
+  </div>
+  <div class="login-right">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Select your role and sign in</p>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole('admin',this)">🔧 Admin</button>
+      <button class="role-tab" onclick="selectRole('receptionist',this)">🗂️ Receptionist</button>
+      <button class="role-tab" onclick="selectRole('doctor',this)">🩺 Doctor</button>
+    </div>
+    <div class="login-form">
+      <div class="input-group"><label class="input-label">Username</label><input class="input" type="text" id="login-user" value="admin"></div>
+      <div class="input-group"><label class="input-label">Password</label><input class="input" type="password" id="login-pass" value="admin123"></div>
+      <div class="login-error" id="login-error">❌ Invalid credentials</div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Sign In →</button>
+      <a href="#" id="forgotPasswordLink" style="display:block; margin-top:12px; text-align:center; font-size:13px; color:var(--blue);">Forgot Password?</a>
+    </div>
+    
+  </div>
+</div>
+<div id="app">
+  <div class="topbar">
+    <span class="brand">🏥 MediCare HMS</span>
+    <div class="topbar-divider"></div>
+    <nav class="topbar-nav" id="topbar-nav"></nav>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div><div class="user-name" id="user-name-display"></div><div class="user-role" id="user-role-display"></div></div>
+      </div>
+      <button class="btn btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="main-content" id="main-content"></div>
+</div>
+
+<!-- Patient Modal -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title-patient">Register New Patient</div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">First Name *</label><input class="input" id="p-fname" placeholder="Rahul"></div>
+        <div class="input-group"><label class="input-label">Last Name</label><input class="input" id="p-lname" placeholder="Sharma"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">Age</label><input class="input" id="p-age" type="number" placeholder="35"></div>
+        <div class="input-group"><label class="input-label">Gender</label><select class="select" id="p-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">Blood Group</label><select class="select" id="p-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="input-group"><label class="input-label">Department</label><select class="select" id="p-dept">
+  <option>Cardiology</option>
+  <option>General Medicine</option>
+  <option>Orthopedics</option>
+  <option>Neurology</option>
+  <option>Pediatrics</option>
+  <option>Maternity</option>
+  <option>Dermatology</option>
+  <option>ENT</option>
+  <option>Ophthalmology</option>
+  <option>Psychiatry</option>
+  <option>Oncology</option>
+  <option>Urology</option>
+  <option>ICU</option>
+  <option>Emergency</option>
+  <option>Pathology</option>
+  <option>Radiology</option>
+</select></div>
+      </div>
+      <div class="input-group"><label class="input-label">Phone</label><input class="input" id="p-phone" placeholder="+91 98765 43210"></div>
+      <div class="input-group"><label class="input-label">Address</label><input class="input" id="p-addr" placeholder="Patna, Bihar"></div>
+      <div class="input-group"><label class="input-label">Assign Doctor</label><select class="select" id="p-doctor"><option value="">-- Select Doctor --</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-patient')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPatientForm()">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Modal -->
+<div class="modal-overlay" id="modal-doctor">
+  <div class="modal-box">
+    <div class="modal-title" id="doc-modal-title">Add Doctor</div>
+    <input type="hidden" id="doc-edit-id">
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">First Name *</label><input class="input" id="dc-fname" placeholder="Anil"></div>
+        <div class="input-group"><label class="input-label">Last Name</label><input class="input" id="dc-lname" placeholder="Mehta"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">Specialization</label>
+          <select class="select" id="dc-spec">
+  <option>Cardiology</option>
+  <option>General Medicine</option>
+  <option>Orthopedics</option>
+  <option>Neurology</option>
+  <option>Pediatrics</option>
+  <option>Maternity</option>
+  <option>Dermatology</option>
+  <option>ENT</option>
+  <option>Ophthalmology</option>
+  <option>Psychiatry</option>
+  <option>Oncology</option>
+  <option>Urology</option>
+  <option>ICU</option>
+  <option>Emergency</option>
+  <option>Pathology</option>
+  <option>Radiology</option>
+</select></div>
+        <div class="input-group"><label class="input-label">Experience (yrs)</label><input class="input" id="dc-exp" type="number" placeholder="10"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Email</label><input class="input" id="dc-email" type="email" placeholder="doctor@medicare.com"></div>
+      <div class="input-group"><label class="input-label">Phone</label><input class="input" id="dc-phone" placeholder="+91 98765 43210"></div>
+      <div class="input-group"><label class="input-label">Status</label><select class="select" id="dc-status"><option value="on-duty">On Duty</option><option value="leave">On Leave</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-doctor')">Cancel</button>
+      <button class="btn btn-primary" id="doc-save-btn" onclick="submitSaveDoctor()">Add Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay" id="modal-appt">
+  <div class="modal-box">
+    <div class="modal-title">Book Appointment</div>
+    <div class="modal-body">
+      <div class="input-group"><label class="input-label">Patient</label><select class="select" id="a-patient"></select></div>
+      <div class="input-group"><label class="input-label">Doctor</label><select class="select" id="a-doctor"></select></div>
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">Date</label><input class="input" id="a-date" type="date"></div>
+        <div class="input-group"><label class="input-label">Time</label><input class="input" id="a-time" type="time"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Visit Type</label><select class="select" id="a-type"><option>OPD</option><option>IPD</option><option>Emergency</option><option>Follow-up</option><option>Consultation</option></select></div>
+      <div class="input-group"><label class="input-label">Notes</label><input class="input" id="a-notes" placeholder="Reason for visit..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-appt')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAppointmentForm()">Book</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Bill Modal -->
+<div class="modal-overlay" id="modal-bill">
+  <div class="modal-box wide">
+    <div class="modal-title" id="bill-modal-title">Generate Bill</div>
+    <div class="modal-body modal-body-scroll">
+
+      <!-- Step 1: Bill Details -->
+      <div id="bill-step-1">
+        <div class="input-group"><label class="input-label">Patient</label>
+          <select class="select" id="b-patient"></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group"><label class="input-label">Consultation (Rs)</label>
+            <input class="input" id="b-consult" type="number" placeholder="500" oninput="updateBillPreview()"></div>
+          <div class="input-group"><label class="input-label">Medicine (Rs)</label>
+            <input class="input" id="b-medicine" type="number" placeholder="800" oninput="updateBillPreview()"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group"><label class="input-label">Lab/Test (Rs)</label>
+            <input class="input" id="b-lab" type="number" placeholder="1200" oninput="updateBillPreview()"></div>
+          <div class="input-group"><label class="input-label">Room Charges (Rs)</label>
+            <input class="input" id="b-room" type="number" placeholder="0" oninput="updateBillPreview()"></div>
+        </div>
+        <!-- Bill Summary -->
+        <div style="background:var(--bg);padding:14px;border-radius:var(--radius);border:1px solid var(--border);margin-top:4px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px"><span>Subtotal</span><span id="bill-sub">Rs 0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px"><span>GST (5%)</span><span id="bill-gst">Rs 0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:600;padding-top:8px;border-top:1px solid var(--border)"><span>Total Payable</span><span id="bill-total" style="color:var(--blue)">Rs 0</span></div>
+        </div>
+        <!-- Payment Method -->
+        <div class="input-label" style="margin-top:14px;margin-bottom:8px">Payment Method</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap" id="payment-methods">
+          <div class="pay-method active" onclick="selectPayment('cash',this)">
+            <div style="font-size:22px">💵</div>
+            <div style="font-size:12px;font-weight:500;margin-top:4px">Cash</div>
+          </div>
+          <div class="pay-method" onclick="selectPayment('upi',this)">
+            <div style="font-size:22px">📱</div>
+            <div style="font-size:12px;font-weight:500;margin-top:4px">UPI</div>
+          </div>
+          <div class="pay-method" onclick="selectPayment('card',this)">
+            <div style="font-size:22px">💳</div>
+            <div style="font-size:12px;font-weight:500;margin-top:4px">Debit/Credit Card</div>
+          </div>
+        </div>
+
+        <!-- Cash Details -->
+        <div id="pay-cash-section" style="margin-top:12px">
+          <div class="form-grid-2">
+            <div class="input-group"><label class="input-label">Amount Received (Rs)</label>
+              <input class="input" id="cash-received" type="number" placeholder="Enter amount" oninput="calcChange()"></div>
+            <div class="input-group"><label class="input-label">Change to Return</label>
+              <input class="input" id="cash-change" readonly style="background:var(--bg);font-weight:600;color:var(--green)"></div>
+          </div>
+        </div>
+
+        <!-- UPI Details -->
+        <div id="pay-upi-section" style="display:none;margin-top:12px">
+          <div class="form-grid-2">
+            <div class="input-group"><label class="input-label">UPI ID</label>
+              <input class="input" id="upi-id" placeholder="name@upi or 9876543210@paytm"></div>
+            <div class="input-group"><label class="input-label">UPI App</label>
+              <select class="select" id="upi-app">
+                <option value="gpay">Google Pay</option>
+                <option value="phonepe">PhonePe</option>
+                <option value="paytm">Paytm</option>
+                <option value="bhim">BHIM UPI</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <!-- QR Code Area -->
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-top:8px">
+            <div id="upi-qr-box">
+              <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Scan QR to Pay</div>
+              <div style="width:120px;height:120px;background:white;margin:0 auto;border:2px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:8px">
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                  <!-- QR Code pattern -->
+                  <rect width="100" height="100" fill="white"/>
+                  <rect x="10" y="10" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+                  <rect x="15" y="15" width="20" height="20" fill="black"/>
+                  <rect x="60" y="10" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+                  <rect x="65" y="15" width="20" height="20" fill="black"/>
+                  <rect x="10" y="60" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+                  <rect x="15" y="65" width="20" height="20" fill="black"/>
+                  <rect x="45" y="10" width="6" height="6" fill="black"/>
+                  <rect x="45" y="20" width="6" height="6" fill="black"/>
+                  <rect x="45" y="30" width="6" height="6" fill="black"/>
+                  <rect x="10" y="45" width="6" height="6" fill="black"/>
+                  <rect x="20" y="45" width="6" height="6" fill="black"/>
+                  <rect x="30" y="45" width="6" height="6" fill="black"/>
+                  <rect x="45" y="45" width="6" height="6" fill="black"/>
+                  <rect x="55" y="45" width="6" height="6" fill="black"/>
+                  <rect x="65" y="45" width="6" height="6" fill="black"/>
+                  <rect x="75" y="45" width="6" height="6" fill="black"/>
+                  <rect x="85" y="45" width="6" height="6" fill="black"/>
+                  <rect x="55" y="55" width="6" height="6" fill="black"/>
+                  <rect x="65" y="55" width="6" height="6" fill="black"/>
+                  <rect x="75" y="55" width="6" height="6" fill="black"/>
+                  <rect x="55" y="65" width="6" height="6" fill="black"/>
+                  <rect x="75" y="65" width="6" height="6" fill="black"/>
+                  <rect x="55" y="75" width="6" height="6" fill="black"/>
+                  <rect x="65" y="75" width="6" height="6" fill="black"/>
+                  <rect x="85" y="55" width="6" height="6" fill="black"/>
+                  <rect x="85" y="75" width="6" height="6" fill="black"/>
+                </svg>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:8px" id="upi-amount-display">Amount: Rs 0</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">medicare@upi</div>
+            </div>
+          </div>
+          <div class="input-group" style="margin-top:10px">
+            <label class="input-label">Transaction ID (after payment)</label>
+            <input class="input" id="upi-txn" placeholder="Enter UTR/Transaction ID">
+          </div>
+        </div>
+
+        <!-- Card Details -->
+        <div id="pay-card-section" style="display:none;margin-top:12px">
+          <div class="input-group">
+            <label class="input-label">Card Type</label>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="radio" name="card-type" value="debit" checked> Debit Card
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="radio" name="card-type" value="credit"> Credit Card
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="radio" name="card-type" value="prepaid"> Prepaid Card
+              </label>
+            </div>
+          </div>
+          <div class="input-group" style="margin-top:10px">
+            <label class="input-label">Card Number (last 4 digits)</label>
+            <input class="input" id="card-last4" type="number" placeholder="XXXX" maxlength="4">
+          </div>
+          <div class="form-grid-2" style="margin-top:10px">
+            <div class="input-group"><label class="input-label">Cardholder Name</label>
+              <input class="input" id="card-name" placeholder="Name on card"></div>
+            <div class="input-group"><label class="input-label">Bank Name</label>
+              <select class="select" id="card-bank">
+                <option>SBI</option><option>HDFC</option><option>ICICI</option>
+                <option>Axis</option><option>PNB</option><option>Kotak</option>
+                <option>BOB</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group" style="margin-top:10px">
+            <label class="input-label">Authorization Code</label>
+            <input class="input" id="card-auth" placeholder="6-digit auth code from bank">
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-bill')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitSaveBill()" id="bill-pay-btn">💳 Process Payment</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Prescription Modal -->
+<div class="modal-overlay" id="modal-rx">
+  <div class="modal-box wide">
+    <div class="modal-title" id="modal-title-rx">Write Prescription</div>
+    <div class="modal-body">
+      <!-- YAHAN DALO: hidden input -->
+      <input type="hidden" id="edit-rx-id" value="">
+
+      <div class="form-grid-2">
+        <div class="input-group"><label class="input-label">Patient</label><select class="select" id="rx-patient"></select></div>
+        <div class="input-group"><label class="input-label">Diagnosis</label><input class="input" id="rx-diagnosis" placeholder="e.g. Hypertension"></div>
+      </div>
+      <div class="input-label" style="margin-bottom:6px">Medicines</div>
+      <div id="rx-items">
+        <div class="rx-item">
+          <input class="input" placeholder="Medicine name" style="flex:2">
+          <input class="input" placeholder="Dosage" style="flex:1">
+          <input class="input" placeholder="Duration" style="flex:1">
+          <button class="rx-remove" onclick="this.parentElement.remove()">x</button>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="addRxRow()" style="margin-top:6px">+ Add Medicine</button>
+      <div class="input-group" style="margin-top:10px"><label class="input-label">Notes</label><input class="input" id="rx-notes" placeholder="Additional instructions..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-rx')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitSavePrescription()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <div style="font-size:40px;margin-bottom:8px">!</div>
+    <div class="modal-title" style="justify-content:center" id="confirm-title">Are you sure?</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px" id="confirm-msg"></p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes-btn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FORGOT PASSWORD MODALS ========== -->
+<!-- Modal 1: Username -->
+<div id="forgotModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-title">Forgot Password</div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label class="input-label">Username</label>
+        <input class="input" id="forgot_username" placeholder="Enter your username">
+      </div>
+      <div id="forgotStep1Msg" style="color:var(--red); font-size:12px; margin-top:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('forgotModal')">Cancel</button>
+      <button class="btn btn-primary" id="forgotStep1Btn">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Email & OTP -->
+<div id="emailModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-title">Verify Email</div>
+    <div class="modal-body">
+      <input type="hidden" id="email_username">
+      <div class="input-group">
+        <label class="input-label">Registered Email</label>
+        <input class="input" type="email" id="forgot_email" placeholder="your@email.com">
+      </div>
+      <div id="forgotStep2Msg" style="color:var(--red); font-size:12px; margin-top:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('emailModal')">Cancel</button>
+      <button class="btn btn-primary" id="sendOtpBtn">Send OTP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: OTP Verification -->
+<div id="otpModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-title">Verify OTP</div>
+    <div class="modal-body">
+      <input type="hidden" id="otp_username">
+      <div class="input-group">
+        <label class="input-label">Enter OTP</label>
+        <input class="input" id="otp_code" placeholder="6-digit code">
+      </div>
+      <div id="otpMsg" style="color:var(--red); font-size:12px; margin-top:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('otpModal')">Cancel</button>
+      <button class="btn btn-primary" id="verifyOtpBtn">Verify</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: Reset Password -->
+<div id="resetPasswordModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-title">Set New Password</div>
+    <div class="modal-body">
+      <input type="hidden" id="reset_username">
+      <div class="input-group">
+        <label class="input-label">New Password</label>
+        <input class="input" type="password" id="new_pass" placeholder="New password">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Confirm Password</label>
+        <input class="input" type="password" id="confirm_pass" placeholder="Confirm password">
+      </div>
+      <div id="resetMsg" style="color:var(--red); font-size:12px; margin-top:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('resetPasswordModal')">Cancel</button>
+      <button class="btn btn-primary" id="resetPassBtn">Update Password</button>
+    </div>
+  </div>
+</div>
+<script src="js/api.js?v=20"></script>
+<script src="js/auth.js?v=20"></script>
+<script src="js/admin.js?v=20"></script>
+<script src="js/receptionist.js?v=20"></script>
+<script src="js/doctor.js?v=20"></script>
+<script>
+function g(id){return document.getElementById(id);}
+function openModal(id){g(id).classList.add('open');}
+function closeModal(id){g(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open');});});
+function statusBadge(s){var map={stable:'badge-green',critical:'badge-red',observation:'badge-amber',discharged:'badge-gray',done:'badge-green',waiting:'badge-amber',scheduled:'badge-teal',emergency:'badge-red',paid:'badge-green',pending:'badge-amber',overdue:'badge-red','on-duty':'badge-blue',leave:'badge-gray'};var labels={stable:'Stable',critical:'Critical',observation:'Under Obs',discharged:'Discharged',done:'Done',waiting:'Waiting',scheduled:'Scheduled',emergency:'Emergency',paid:'Paid',pending:'Pending',overdue:'Overdue','on-duty':'On Duty',leave:'On Leave'};return '<span class="badge '+(map[s]||'badge-gray')+'">'+(labels[s]||s)+'</span>';}
+function statCard(label,val,sub,dir,color){return '<div class="stat-card"><div class="s-label">'+label+'</div><div class="s-value" style="color:'+color+'">'+val+'</div><div class="s-change'+(dir?' '+dir:'')+'">'+sub+'</div></div>';}
+function updateBillPreview(){var c=parseFloat(g('b-consult')&&g('b-consult').value)||0,m=parseFloat(g('b-medicine')&&g('b-medicine').value)||0,l=parseFloat(g('b-lab')&&g('b-lab').value)||0,r=parseFloat(g('b-room')&&g('b-room').value)||0;var sub=c+m+l+r,gst=Math.round(sub*0.05),tot=sub+gst;if(g('bill-sub'))g('bill-sub').textContent='Rs.'+sub;if(g('bill-gst'))g('bill-gst').textContent='Rs.'+gst;if(g('bill-total'))g('bill-total').textContent='Rs.'+tot;}
+function addRxRow(){var d=document.createElement('div');d.className='rx-item';d.innerHTML='<input class="input" placeholder="Medicine name" style="flex:2"><input class="input" placeholder="Dosage" style="flex:1"><input class="input" placeholder="Duration" style="flex:1"><button class="rx-remove" onclick="this.parentElement.remove()">x</button>';g('rx-items').appendChild(d);}
+function buildNav(items){g('topbar-nav').innerHTML=items.map(function(item,i){return '<button class="topbar-btn'+(i===0?' active':'')+'" onclick="switchTab(\''+item.id+'\',this)">'+item.label+'</button>';}).join('');}
+function switchTab(id,el){document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.topbar-btn').forEach(function(b){b.classList.remove('active');});var sec=g(id);if(sec)sec.classList.add('active');if(el)el.classList.add('active');if(typeof TAB_LOADERS!=='undefined'&&TAB_LOADERS[id])TAB_LOADERS[id]();}
+function showLoader(){var el=g('loader');if(!el){el=document.createElement('div');el.id='loader';el.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;';el.innerHTML='<div style="width:36px;height:36px;border:3px solid #e4e7ef;border-top-color:#2563EB;border-radius:50%;animation:spin 0.7s linear infinite"></div>';document.head.insertAdjacentHTML('beforeend','<style>@keyframes spin{to{transform:rotate(360deg)}}</style>');document.body.appendChild(el);}el.style.display='flex';}
+function hideLoader(){var el=g('loader');if(el)el.style.display='none';}
+function showToast(msg,type){type=type||'success';var c=g('toasts');if(!c){c=document.createElement('div');c.id='toasts';c.style.cssText='position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;';document.body.appendChild(c);}var colors={success:'background:#ECFDF5;color:#059669',error:'background:#FEF2F2;color:#DC2626',info:'background:#EFF6FF;color:#2563EB'};var t=document.createElement('div');t.style.cssText='padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;'+(colors[type]||colors.info)+';box-shadow:0 4px 12px rgba(0,0,0,0.1);max-width:320px;';t.textContent=msg;c.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(function(){t.remove();},300);},3000);}
+</script>
+</body>
+</html>

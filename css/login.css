@@ -1,0 +1,190 @@
+/* ============================================================
+   login.css — Login Page Styles
+   MediCare Hospital Management System
+============================================================ */
+
+#login-page {
+  min-height: 100vh;
+  display: flex;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563EB 55%, #1D4ED8 100%);
+}
+
+/* ---------- Left Panel ---------- */
+.login-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px;
+  color: white;
+}
+
+.login-left .logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.login-left .logo-icon {
+  width: 48px; height: 48px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+
+.login-left .logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.login-left .tagline {
+  font-size: 16px;
+  opacity: 0.8;
+  max-width: 380px;
+  line-height: 1.75;
+  margin-bottom: 48px;
+}
+
+.login-left .stats-row {
+  display: flex;
+  gap: 40px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.login-left .stat-num { font-size: 30px; font-weight: 700; }
+.login-left .stat-lbl { font-size: 12px; opacity: 0.65; margin-top: 3px; }
+
+/* ---------- Right Panel ---------- */
+.login-right {
+  width: 460px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 50px;
+}
+
+.login-right h2 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.login-right .subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+
+/* ---------- Role Tabs ---------- */
+.role-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.role-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  font-family: var(--font);
+}
+
+.role-tab:hover { color: var(--text); }
+
+.role-tab.active {
+  background: white;
+  color: var(--blue);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Login Form ---------- */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-form .input {
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 4px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  letter-spacing: 0.02em;
+}
+.login-btn:hover { background: var(--blue-dk); }
+
+.login-error {
+  font-size: 12px;
+  color: var(--red);
+  text-align: center;
+  display: none;
+  padding: 8px;
+  background: var(--red-lt);
+  border-radius: 8px;
+}
+
+/* ---------- Demo Credentials ---------- */
+.demo-creds {
+  margin-top: 28px;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.demo-creds .dc-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 10px;
+}
+
+.demo-cred-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.demo-cred-row:last-child { border-bottom: none; }
+.demo-cred-row .role-name { color: var(--muted); }
+.demo-cred-row .cred-val  { font-weight: 500; font-family: monospace; font-size: 13px; color: var(--blue); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .login-left  { display: none; }
+  .login-right { width: 100%; padding: 40px 28px; }
+}

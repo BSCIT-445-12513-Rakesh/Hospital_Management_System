@@ -1,0 +1,182 @@
+/* ============================================================
+   dashboard.css — Dashboard & App Shell Styles
+   MediCare Hospital Management System
+============================================================ */
+
+/* ---------- App Shell ---------- */
+#app {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+#app.visible { display: flex; }
+
+/* ---------- Topbar ---------- */
+.topbar {
+  height: 58px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.topbar .brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.topbar-divider { width: 1px; height: 24px; background: var(--border); }
+
+.topbar-nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+.topbar-nav::-webkit-scrollbar { display: none; }
+
+.topbar-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.topbar-btn:hover  { background: var(--bg); color: var(--text); }
+.topbar-btn.active { background: var(--blue-lt); color: var(--blue); }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.notif-btn {
+  position: relative;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+}
+.notif-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 16px; height: 16px;
+  background: var(--red);
+  border-radius: 50%;
+  font-size: 9px;
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: white;
+}
+.user-name { font-size: 13px; font-weight: 500; }
+.user-role { font-size: 11px; color: var(--muted); }
+
+/* ---------- Main Content ---------- */
+.main-content {
+  flex: 1;
+  padding: 28px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- Page Header ---------- */
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-size: 22px; font-weight: 600; }
+.page-header p  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.page-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-header-row h1 { font-size: 22px; font-weight: 600; }
+.page-header-row p  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ---------- Department Occupancy ---------- */
+.dept-row        { margin-bottom: 14px; }
+.dept-row-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.dept-row-top span:last-child { font-weight: 600; }
+
+/* ---------- Quick Action Buttons ---------- */
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ---------- Bill Summary Row ---------- */
+.bill-summary {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.bill-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.bill-summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Prescription Card ---------- */
+.rx-card-inner {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .main-content { padding: 16px; }
+  .topbar       { padding: 0 16px; }
+  .topbar .brand { font-size: 16px; }
+}
